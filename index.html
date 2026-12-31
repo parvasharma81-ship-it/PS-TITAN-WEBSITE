@@ -5,165 +5,219 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PS TITAN TECH OFFICIAL</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#080808;
- color:white;
- font-family:Arial,sans-serif;
-}
-header{
- background:#111;
- border-bottom:2px solid #ffd500;
- padding:22px 15px;
- text-align:center;
-}
-header h1{
- color:#ffd500;
- margin:0;
- font-size:25px;
-}
-header p{color:#aaa;margin-bottom:0}
-nav{
- display:flex;
- justify-content:center;
- flex-wrap:wrap;
- gap:18px;
- padding:15px;
- background:#181818;
-}
-nav a{color:#ffd500;text-decoration:none}
-.hero{
- text-align:center;
- padding:55px 15px;
- background:linear-gradient(135deg,#171300,#080808);
-}
-.hero h2{font-size:32px;color:#ffd500}
-.hero p{color:#bbb}
-button{
- background:#ffd500;
- color:#000;
- border:0;
- border-radius:7px;
- padding:12px 20px;
- font-weight:bold;
- cursor:pointer;
-}
-main{padding:20px;max-width:850px;margin:auto}
-h2.section-title{color:#ffd500}
-input{
- width:100%;
- padding:13px;
- border:1px solid #ffd500;
- border-radius:7px;
- background:#171717;
- color:white;
- margin:10px 0 20px;
-}
-.game{
- background:#171717;
- border:1px solid #665500;
- border-radius:10px;
- padding:16px;
- margin:12px 0;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
-}
-.game h3{margin:0;color:#ffd500}
-.game p{margin:6px 0 0;color:#aaa;font-size:13px}
-footer{
- text-align:center;
- color:#999;
- padding:25px;
- border-top:1px solid #554500;
- margin-top:30px;
-}
+body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif}
+header{background:#111;padding:22px 12px;text-align:center;border-bottom:3px solid #ffd400}
+h1{color:#ffd400;margin:0;font-size:25px}
+header p{color:#ccc}
+.container{padding:15px;max-width:1000px;margin:auto}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid #ffd400;background:#181818;color:white;font-size:16px;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.game{background:#171717;border:1px solid #ffd400;border-radius:12px;padding:17px 8px;text-align:center}
+.game h3{font-size:15px;margin:5px 0 12px}
+button{background:#ffd400;color:#111;border:0;border-radius:8px;padding:11px 15px;font-weight:bold;cursor:pointer}
+#playArea{display:none;background:#171717;border:2px solid #ffd400;border-radius:14px;padding:18px;margin-bottom:20px;text-align:center}
+#playArea h2{color:#ffd400}
+#message{font-size:18px;min-height:45px}
+#gameControls{margin:15px 0}
+#gameControls button{margin:5px}
+footer{text-align:center;color:#aaa;padding:25px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
-
 <body>
 
 <header>
-<h1>PS TITAN TECH OFFICIAL</h1>
-<p>Gaming • Technology • Entertainment</p>
+<h1>⚡ PS TITAN TECH OFFICIAL ⚡</h1>
+<p>50 Mini Games | Play & Enjoy</p>
 </header>
 
-<nav>
-<a href="#home">Home</a>
-<a href="#games">Games</a>
-<a href="#about">About</a>
-</nav>
-
-<section class="hero" id="home">
-<h2>WELCOME TO PS TITAN</h2>
-<p>Your Gaming World Starts Here!</p>
-<a href="#games"><button>PLAY GAMES</button></a>
+<div class="container">
+<section id="playArea">
+<h2 id="gameTitle">Game</h2>
+<p id="message">Welcome!</p>
+<div id="gameControls"></div>
+<button onclick="closeGame()">⬅ Back to Games</button>
 </section>
 
-<main>
-<section id="games">
-<h2 class="section-title">🎮 GAME LIBRARY</h2>
-<input id="search" type="search"
-placeholder="Search your game..."
-oninput="searchGames()">
+<input id="search" placeholder="🔍 Search your game..." oninput="searchGames()">
+<div class="grid" id="gameList"></div>
+</div>
 
-<div id="gameList"></div>
-</section>
-
-<section id="about">
-<h2 class="section-title">ABOUT US</h2>
-<p>Welcome to PS TITAN TECH OFFICIAL.
-Explore our gaming collection and technology world.</p>
-</section>
-</main>
-
-<footer>
-© 2026 PS TITAN TECH OFFICIAL
-<br>Made with passion.
-</footer>
+<footer>© 2026 PS TITAN TECH OFFICIAL</footer>
 
 <script>
-const games=[
- {name:"Free Fire",desc:"Official game page",url:"https://ff.garena.com/"},
- {name:"Bus Simulator Indonesia",desc:"BUSSID game",url:"https://play.google.com/store/apps/details?id=com.maleo.bussimulatorid"},
- {name:"Bottle Flip",desc:"Bottle Flip game coming soon",url:""},
- {name:"Snake Game",desc:"Snake game coming soon",url:""},
- {name:"Racing Game",desc:"Racing game coming soon",url:""}
+const games = [
+"Car Racing","Bike Racing","Drift Racing","Hill Climb","Traffic Racer",
+"Monster Truck","Stunt Car","Moto Racing","Formula Racing","Parking Master",
+"2048","Sudoku","Memory Match","Jigsaw Puzzle","Word Puzzle",
+"Block Puzzle","Number Puzzle","Chess","Checkers","Maze Game",
+"Flappy Bird","Brick Breaker","Bubble Shooter","Fruit Ninja","Doodle Jump",
+"Pac-Man Style","Whack-a-Mole","Paper Toss","Color Switch","Stack Tower",
+"Football","Basketball","Cricket","Tennis","Table Tennis",
+"Badminton","Golf","Bowling","Volleyball","Pool",
+"Dinosaur Run","Treasure Quest","Jungle Run","Island Explorer","Farm Simulator",
+"City Builder","Fishing Game","Cooking Game","Pet Simulator","Platform Jumper"
 ];
 
-function showGames(list){
- const area=document.getElementById("gameList");
- area.innerHTML="";
- list.forEach(game=>{
-  const item=document.createElement("div");
-  item.className="game";
-  const info=document.createElement("div");
-  const name=document.createElement("h3");
-  name.textContent=game.name;
-  const desc=document.createElement("p");
-  desc.textContent=game.desc;
-  info.append(name,desc);
-  const btn=document.createElement("button");
-  btn.textContent="PLAY";
-  btn.onclick=()=>{
-   if(game.url) window.open(game.url,"_blank");
-   else alert("This game is coming soon!");
-  };
-  item.append(info,btn);
-  area.append(item);
+let currentGame = "";
+let mode = 0;
+let score = 0;
+let answer = 0;
+let sequence = [];
+let userSequence = [];
+
+const list = document.getElementById("gameList");
+
+function showGames(arr){
+ list.innerHTML = "";
+ arr.forEach(name=>{
+  let index = games.indexOf(name);
+  let card = document.createElement("div");
+  card.className = "game";
+  card.innerHTML = `<div style="font-size:28px">🎮</div>
+  <h3>${name}</h3><button>PLAY</button>`;
+  card.querySelector("button").onclick = ()=>startGame(name,index);
+  list.appendChild(card);
  });
 }
+showGames(games);
 
 function searchGames(){
- const value=document.getElementById("search").value.toLowerCase();
- showGames(games.filter(g=>g.name.toLowerCase().includes(value)));
+ let q = document.getElementById("search").value.toLowerCase();
+ showGames(games.filter(g=>g.toLowerCase().includes(q)));
 }
-showGames(games);
-</script>
 
+function say(text){
+ document.getElementById("message").textContent = text;
+}
+
+function controls(html){
+ document.getElementById("gameControls").innerHTML = html;
+}
+
+function startGame(name,index){
+ currentGame = name;
+ mode = index % 5;
+ score = 0;
+ document.getElementById("playArea").style.display = "block";
+ document.getElementById("gameTitle").textContent = name;
+ document.getElementById("playArea").scrollIntoView({behavior:"smooth"});
+ runMode();
+}
+
+function closeGame(){
+ document.getElementById("playArea").style.display = "none";
+}
+
+function runMode(){
+ if(mode===0) tapGame();
+ if(mode===1) mathGame();
+ if(mode===2) guessGame();
+ if(mode===3) memoryGame();
+ if(mode===4) oddGame();
+}
+
+// Mode 1: Tap challenge
+function tapGame(){
+ score=0;
+ say("10 बार TAP करो! Score: 0/10");
+ controls(`<button id="tap">TAP HERE</button>`);
+ document.getElementById("tap").onclick=()=>{
+  score++;
+  if(score>=10){
+   say("🎉 You Win! Great job!");
+   controls(`<button onclick="tapGame()">Play Again</button>`);
+  }else{
+   say("Tap करो! Score: "+score+"/10");
+  }
+ };
+}
+
+// Mode 2: Maths challenge
+function mathGame(){
+ let a=Math.floor(Math.random()*20)+1;
+ let b=Math.floor(Math.random()*20)+1;
+ answer=a+b;
+ say("Solve करो: "+a+" + "+b);
+ controls(`<input id="mathAnswer" type="number" placeholder="Your answer">
+ <button id="checkMath">Check Answer</button>`);
+ document.getElementById("checkMath").onclick=()=>{
+  let v=Number(document.getElementById("mathAnswer").value);
+  if(v===answer){
+   say("✅ Correct Answer! You Win!");
+  }else{
+   say("❌ Try Again!");
+  }
+ };
+}
+
+// Mode 3: Number guessing
+function guessGame(){
+ answer=Math.floor(Math.random()*10)+1;
+ say("1 से 10 के बीच नंबर Guess करो!");
+ controls(`<input id="guess" type="number" min="1" max="10" placeholder="Enter number">
+ <button id="checkGuess">Guess</button>`);
+ document.getElementById("checkGuess").onclick=()=>{
+  let v=Number(document.getElementById("guess").value);
+  if(v===answer){
+   say("🎉 सही जवाब! You Win!");
+  }else if(v<answer){
+   say("थोड़ा बड़ा नंबर Try करो!");
+  }else{
+   say("थोड़ा छोटा नंबर Try करो!");
+  }
+ };
+}
+
+// Mode 4: Memory sequence
+function memoryGame(){
+ sequence=[];
+ userSequence=[];
+ for(let i=0;i<4;i++) sequence.push(Math.floor(Math.random()*4));
+ say("Sequence याद करो: "+sequence.map(x=>["🔴","🟢","🔵","🟡"][x]).join(" "));
+ controls(`<p>अब सही क्रम में रंग चुनो:</p>
+ <button onclick="memoryPick(0)">🔴</button>
+ <button onclick="memoryPick(1)">🟢</button>
+ <button onclick="memoryPick(2)">🔵</button>
+ <button onclick="memoryPick(3)">🟡</button>`);
+}
+
+function memoryPick(n){
+ userSequence.push(n);
+ let i=userSequence.length-1;
+ if(userSequence[i]!==sequence[i]){
+  say("❌ गलत! फिर से कोशिश करो।");
+  controls(`<button onclick="memoryGame()">Play Again</button>`);
+  return;
+ }
+ if(userSequence.length===sequence.length){
+  say("🎉 Excellent Memory! You Win!");
+  controls(`<button onclick="memoryGame()">Play Again</button>`);
+ }else{
+  say("सही! अब अगला रंग चुनो। "+userSequence.length+"/4");
+ }
+}
+
+// Mode 5: Odd one out
+function oddGame(){
+ let emojis=["🍎","🍌","🍇","🚗","🍊"];
+ let odd=Math.floor(Math.random()*5);
+ say("अलग चीज़ कौन सी है? सही इमोजी चुनो!");
+ controls(emojis.map((e,i)=>
+ `<button onclick="oddPick(${i},${odd})">${e}</button>`
+ ).join(""));
+}
+
+function oddPick(choice,correct){
+ if(choice===correct){
+  say("🎉 बिल्कुल सही! You Win!");
+ }else{
+  say("❌ गलत जवाब! फिर कोशिश करो।");
+ }
+ controls(`<button onclick="oddGame()">Play Again</button>`);
+}
+</script>
 </body>
 </html>
