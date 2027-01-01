@@ -1,44 +1,36 @@
 
-
 <!DOCTYPE html>
-<html lang="hi">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PS TITAN GAMES</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif}
-header{background:#ffdf00;color:#000;text-align:center;padding:18px;font-size:23px;font-weight:bold}
-.sub{text-align:center;color:#ffdf00;margin:12px}
-#search{display:block;width:90%;margin:12px auto;padding:13px;border:2px solid #ffdf00;border-radius:9px;background:#171717;color:white;font-size:16px}
+body{margin:0;background:#080808;color:white;font-family:Arial;text-align:center}
+header{background:#ffdf00;color:black;padding:20px;font-size:24px;font-weight:bold}
+#search{width:92%;padding:13px;margin:15px;background:#181818;color:white;border:2px solid #ffdf00;border-radius:8px}
 #games{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:10px}
-.game{background:#191919;border:1px solid #ffdf00;border-radius:10px;padding:15px 5px;text-align:center}
-.game button,.btn{background:#ffdf00;color:#000;border:0;border-radius:7px;padding:10px;font-weight:bold;margin-top:8px}
-.game button{width:90%}
-#screen{display:none;margin:12px;padding:15px;background:#191919;border:2px solid #ffdf00;border-radius:12px;text-align:center;min-height:300px}
-#screen h2{color:#ffdf00}
-#play{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:18px}
-#play button{min-width:65px;padding:13px;background:#ffdf00;color:#000;border:0;border-radius:8px;font-weight:bold}
-input{padding:12px;border-radius:7px;border:1px solid #ffdf00;background:#090909;color:white;width:75%;font-size:17px}
-#message{color:#ffdf00;font-size:18px;margin:15px}
-.back{background:#fff!important}
+.card{background:#191919;border:1px solid #ffdf00;border-radius:10px;padding:15px 5px}
+button{background:#ffdf00;color:#000;border:0;padding:12px;margin:5px;border-radius:8px;font-weight:bold;font-size:15px}
+#screen{display:none;margin:12px;padding:15px;border:2px solid #ffdf00;border-radius:12px;background:#191919;min-height:350px}
+#message{color:#ffdf00;font-size:19px;margin:20px}
+#controls{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+input{padding:12px;background:#111;color:white;border:1px solid #ffdf00;border-radius:7px}
 </style>
 </head>
 <body>
 <header>⚡ PS TITAN GAMES ⚡</header>
-<div class="sub">50 PLAYABLE MINI GAMES</div>
-<input id="search" placeholder="🔍 Search Game..." oninput="searchGames()">
+<input id="search" placeholder="Search game...">
 <div id="games"></div>
-
-<div id="screen">
-<h2 id="gameTitle"></h2>
-<div id="instructions"></div>
-<div id="message">Game शुरू करो!</div>
-<div id="play"></div>
-<button class="btn" onclick="startGame()">Restart</button>
-<button class="btn back" onclick="goBack()">⬅ Back</button>
-</div>
+<section id="screen">
+<h2 id="heading"></h2>
+<p id="instruction"></p>
+<div id="message">Game ready!</div>
+<div id="controls"></div>
+<button id="restart">RESTART</button>
+<button id="back">BACK</button>
+</section>
 
 <script>
 const names=[
@@ -54,154 +46,168 @@ const names=[
 "City Builder","Fishing Game","Cooking Game","Pet Simulator","Platform Jumper"
 ];
 
-const kinds=[
-"lane","lane","timing","timing","lane","tap","timing","lane","timing","maze",
-"math","math","memory","memory","word","tap","math","memory","memory","maze",
-"timing","tap","tap","tap","timing","maze","tap","timing","memory","timing",
-"choice","timing","timing","timing","timing","timing","timing","choice","timing","choice",
-"timing","choice","lane","maze","tap","tap","timing","memory","choice","timing"
-];
-
-let current=0,answer=0,score=0,sequence=[],step=0,secret=0,started=0,timer=null;
 const $=id=>document.getElementById(id);
-function showGames(){
-$("games").innerHTML="";
-names.forEach((n,i)=>{
-let d=document.createElement("div");d.className="game";
-d.innerHTML=`<b>${i+1}. ${n}</b><br><button onclick="openGame(${i})">PLAY ▶</button>`;
-$("games").appendChild(d);
-});
+let current=0,score=0,secret=0,timer=null,started=0,sequence=[],position=0;
+
+function addButton(label,fn){
+ const b=document.createElement("button");
+ b.textContent=label;
+ b.addEventListener("click",fn);
+ $("controls").appendChild(b);
 }
-function searchGames(){
-let q=$("search").value.toLowerCase();
-[...$("games").children].forEach((d,i)=>d.style.display=names[i].toLowerCase().includes(q)?"block":"none");
+function message(t){$("message").textContent=t}
+function clear(){clearTimeout(timer);$("controls").innerHTML=""}
+
+function showGames(){
+ $("games").innerHTML="";
+ names.forEach((name,i)=>{
+  const card=document.createElement("div");
+  card.className="card";
+  const title=document.createElement("div");
+  title.textContent=(i+1)+". "+name;
+  const btn=document.createElement("button");
+  btn.textContent="PLAY ▶";
+  btn.addEventListener("click",()=>openGame(i));
+  card.append(title,btn);
+  $("games").appendChild(card);
+ });
 }
 function openGame(i){
-current=i;$("games").style.display="none";$("search").style.display="none";$("screen").style.display="block";startGame();
+ current=i;
+ $("games").style.display="none";
+ $("search").style.display="none";
+ $("screen").style.display="block";
+ startGame();
 }
-function goBack(){
-clearTimeout(timer);$("screen").style.display="none";$("games").style.display="grid";$("search").style.display="block";
-}
-function say(t){$("message").textContent=t}
-function buttons(items,fn){
-$("play").innerHTML="";
-items.forEach(x=>{
-let b=document.createElement("button");b.textContent=x.label;
-b.onclick=()=>fn(x.value);$("play").appendChild(b);
-});
+function back(){
+ clear();
+ $("screen").style.display="none";
+ $("games").style.display="grid";
+ $("search").style.display="block";
 }
 function startGame(){
-clearTimeout(timer);score=0;step=0;
-$("gameTitle").textContent=names[current];
-$("instructions").textContent="चुनौती पूरी करके अंक कमाओ!";
-$("play").innerHTML="";say("चलो खेल शुरू करें!");
-let kind=kinds[current];
-if(kind==="lane") laneGame();
-else if(kind==="timing") timingGame();
-else if(kind==="tap") tapGame();
-else if(kind==="math") mathGame();
-else if(kind==="memory") memoryGame();
-else if(kind==="word") wordGame();
-else if(kind==="maze") mazeGame();
-else choiceGame();
+ clear();
+ score=0;
+ $("heading").textContent=names[current];
+ message("Game शुरू!");
+ const mode=current%8;
+ if(mode===0) laneGame();
+ if(mode===1) tapGame();
+ if(mode===2) mathGame();
+ if(mode===3) memoryGame();
+ if(mode===4) timingGame();
+ if(mode===5) mazeGame();
+ if(mode===6) choiceGame();
+ if(mode===7) wordGame();
 }
+
 function laneGame(){
-let lanes=["LEFT","CENTER","RIGHT"],bad=Math.floor(Math.random()*3);
-$("instructions").textContent="सही रास्ता चुनो। गलत रास्ते से बचो!";
-buttons(lanes.map((x,i)=>({label:x,value:i})),v=>{
-if(v===bad){say("अरे! रास्ता गलत था। फिर कोशिश करो।");}
-else{score++;say("शाबाश! सही रास्ता! अंक: "+score);setTimeout(laneGame,700);}
-});
-}
-function timingGame(){
-$("instructions").textContent="जब GO दिखाई दे तभी बटन दबाओ!";
-$("play").innerHTML="<button id='wait' disabled>WAIT...</button>";
-let b=$("wait");
-let delay=1000+Math.random()*2500;
-timer=setTimeout(()=>{
-b.disabled=false;b.textContent="GO! TAP!";
-started=Date.now();
-b.onclick=()=>{
-let ms=Date.now()-started;
-say("आपका समय: "+ms+" ms");
-b.disabled=true;
-};
-},delay);
+ $("instruction").textContent="सही रास्ता चुनो!";
+ const correct=Math.floor(Math.random()*3);
+ ["LEFT","CENTER","RIGHT"].forEach((v,i)=>{
+  addButton(v,()=>{
+   if(i===correct){score++;message("सही रास्ता! Score: "+score);setTimeout(startGame,700)}
+   else message("गलत रास्ता! Restart दबाओ।");
+  });
+ });
 }
 function tapGame(){
-$("instructions").textContent="पीले TARGET को जल्दी-जल्दी दबाओ!";
-let count=0;
-function round(){
-let target=Math.floor(Math.random()*9);
-buttons(Array.from({length:9},(_,i)=>({label:i===target?"🎯":"⬛",value:i})),v=>{
-if(v===target){count++;say("सही! स्कोर: "+count);round();}
-else say("गलत! 🎯 को दबाओ।");
-});
-}
-round();
+ $("instruction").textContent="🎯 को ढूँढकर दबाओ!";
+ const target=Math.floor(Math.random()*9);
+ for(let i=0;i<9;i++){
+  addButton(i===target?"🎯":"⬛",()=>{
+   if(i===target){score++;message("सही! Score: "+score);setTimeout(startGame,400)}
+   else message("फिर कोशिश करो!");
+  });
+ }
 }
 function mathGame(){
-let a=1+Math.floor(Math.random()*20),b=1+Math.floor(Math.random()*20);
-let op=Math.random()<.5?"+":"×";
-answer=op==="+"?a+b:a*b;
-$("instructions").textContent=`हल करो: ${a} ${op} ${b} = ?`;
-let opts=new Set([answer,answer+1,answer-1,answer+3]);
-buttons([...opts].sort(()=>Math.random()-.5).map(x=>({label:x,value:x})),v=>{
-if(v===answer){say("बिल्कुल सही! ⭐");}
-else say("गलत जवाब। सही जवाब: "+answer);
-});
+ const a=2+Math.floor(Math.random()*15);
+ const b=2+Math.floor(Math.random()*10);
+ const op=current%2===0?"+":"×";
+ const answer=op==="+"?a+b:a*b;
+ $("instruction").textContent=`${a} ${op} ${b} = ?`;
+ let choices=[answer,answer+2,answer-1,answer+5];
+ choices=[...new Set(choices)].sort(()=>Math.random()-.5);
+ choices.forEach(v=>addButton(v,()=>{
+  message(v===answer?"बिल्कुल सही! 🎉":"गलत जवाब! Restart दबाओ।");
+ }));
 }
 function memoryGame(){
-sequence=Array.from({length:4},()=>Math.floor(Math.random()*4));
-step=0;
-$("instructions").textContent="याद करो: "+sequence.map(x=>["🔴","🟡","🟢","🔵"][x]).join(" ");
-setTimeout(()=>{
-$("instructions").textContent="अब उसी क्रम में रंग दबाओ!";
-buttons(["🔴","🟡","🟢","🔵"].map((x,i)=>({label:x,value:i})),v=>{
-if(v===sequence[step]){
-step++;
-if(step===sequence.length)say("कमाल! पूरा क्रम सही!");
-else say("सही! अगला रंग दबाओ।");
-}else{say("क्रम गलत! Restart दबाकर फिर खेलो।");}
-});
-},1800);
+ sequence=Array.from({length:4},()=>Math.floor(Math.random()*4));
+ position=0;
+ $("instruction").textContent="याद करो: "+sequence.map(x=>["🔴","🟡","🟢","🔵"][x]).join(" ");
+ timer=setTimeout(()=>{
+  $("instruction").textContent="अब उसी क्रम में रंग दबाओ!";
+  ["🔴","🟡","🟢","🔵"].forEach((v,i)=>addButton(v,()=>{
+   if(i!==sequence[position]){message("गलत क्रम! Restart दबाओ।");return}
+   position++;
+   if(position===sequence.length)message("शानदार! जीत गए! 🎉");
+   else message("सही! अगला रंग दबाओ।");
+  }));
+ },1800);
 }
-function wordGame(){
-let words=["TIGER","APPLE","HOUSE","GAMES","PLANT","WATER","SCHOOL","MOBILE"];
-let w=words[Math.floor(Math.random()*words.length)];
-let s=w.split("").sort(()=>Math.random()-.5).join("");
-$("instructions").textContent="इन अक्षरों से शब्द बनाओ: "+s;
-$("play").innerHTML=`<input id="wordInput" placeholder="अपना जवाब लिखो"><button onclick="checkWord('${w}')">CHECK</button>`;
-}
-function checkWord(w){
-if($("wordInput").value.trim().toUpperCase()===w)say("सही शब्द! 🎉");
-else say("फिर कोशिश करो। सही शब्द में "+w.length+" अक्षर हैं।");
+function timingGame(){
+ $("instruction").textContent="GO आने पर बटन दबाना!";
+ addButton("WAIT...",()=>message("अभी GO नहीं आया!"));
+ timer=setTimeout(()=>{
+  $("controls").innerHTML="";
+  started=Date.now();
+  addButton("GO! TAP!",()=>{
+   message("आपका समय: "+(Date.now()-started)+" ms");
+   $("controls").innerHTML="";
+  });
+ },1500+Math.random()*2000);
 }
 function mazeGame(){
-let pos=0,target=8;
-$("instructions").textContent="START से FINISH तक पहुँचो। रास्ता चुनो!";
-function draw(){
-let arr=Array.from({length:9},(_,i)=>({label:i===pos?"🙂":i===target?"🏁":"⬜",value:i}));
-buttons(arr,v=>{
-if(Math.abs(Math.floor(v/3)-Math.floor(pos/3))+Math.abs(v%3-pos%3)!==1){say("एक कदम पास वाले खाने में जाओ!");return;}
-pos=v;
-if(pos===target){say("आप Maze से बाहर आ गए! 🎉");}
-else draw();
-});
-}
-draw();
+ $("instruction").textContent="START से FINISH तक पहुँचो!";
+ position=0;
+ function draw(){
+  $("controls").innerHTML="";
+  for(let i=0;i<9;i++){
+   addButton(i===position?"🙂":i===8?"🏁":"⬜",()=>{
+    if(Math.abs(Math.floor(i/3)-Math.floor(position/3))+Math.abs(i%3-position%3)!==1){
+     message("पास वाला खाना चुनो!");return;
+    }
+    position=i;
+    if(position===8){message("Maze पूरा! जीत गए!");return}
+    draw();
+   });
+  }
+ }
+ draw();
 }
 function choiceGame(){
-let opts=["1","2","3","4"];
-let lucky=Math.floor(Math.random()*4)+1;
-$("instructions").textContent="सही विकल्प चुनो और अंक जीतो!";
-buttons(opts.map(x=>({label:x,value:x})),v=>{
-if(Number(v)===lucky)say("वाह! सही विकल्प! 🎉");
-else say("इस बार नहीं। सही विकल्प था: "+lucky);
-});
+ $("instruction").textContent="सही नंबर चुनो!";
+ const correct=1+Math.floor(Math.random()*4);
+ [1,2,3,4].forEach(v=>addButton(v,()=>{
+  message(v===correct?"जीत गए! 🎉":"गलत! Restart दबाओ।");
+ }));
 }
+function wordGame(){
+ const words=["TIGER","APPLE","HOUSE","GAMES","PLANT","WATER"];
+ const word=words[Math.floor(Math.random()*words.length)];
+ const mixed=word.split("").sort(()=>Math.random()-.5).join("");
+ $("instruction").textContent="शब्द बनाओ: "+mixed;
+ const input=document.createElement("input");
+ input.placeholder="Answer लिखो";
+ $("controls").appendChild(input);
+ addButton("CHECK",()=>{
+  message(input.value.trim().toUpperCase()===word?"सही जवाब! 🎉":"फिर कोशिश करो!");
+ });
+}
+
+$("restart").addEventListener("click",startGame);
+$("back").addEventListener("click",back);
+$("search").addEventListener("input",()=>{
+ const q=$("search").value.toLowerCase();
+ [...$("games").children].forEach((c,i)=>{
+  c.style.display=names[i].toLowerCase().includes(q)?"block":"none";
+ });
+});
 showGames();
 </script>
 </body>
 </html>
+
 
