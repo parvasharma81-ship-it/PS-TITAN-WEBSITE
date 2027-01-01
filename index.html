@@ -1,222 +1,662 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PS TITAN TECH OFFICIAL</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif}
-header{background:#111;padding:22px 12px;text-align:center;border-bottom:3px solid #ffd400}
-h1{color:#ffd400;margin:0;font-size:25px}
-header p{color:#ccc}
-.container{padding:15px;max-width:1000px;margin:auto}
-input{width:100%;padding:13px;border-radius:9px;border:1px solid #ffd400;background:#181818;color:white;font-size:16px;margin-bottom:15px}
+body{margin:0;background:#080808;color:white;font-family:Arial}
+header{text-align:center;padding:22px 10px;background:#151515;border-bottom:3px solid #ffd400}
+h1{color:#ffd400;font-size:24px;margin:5px}
+header p{color:#bbb}
+main{max-width:850px;margin:auto;padding:15px}
+input{width:100%;padding:13px;border-radius:8px;border:1px solid #ffd400;background:#171717;color:white;font-size:16px;margin:10px 0}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.game{background:#171717;border:1px solid #ffd400;border-radius:12px;padding:17px 8px;text-align:center}
-.game h3{font-size:15px;margin:5px 0 12px}
-button{background:#ffd400;color:#111;border:0;border-radius:8px;padding:11px 15px;font-weight:bold;cursor:pointer}
-#playArea{display:none;background:#171717;border:2px solid #ffd400;border-radius:14px;padding:18px;margin-bottom:20px;text-align:center}
-#playArea h2{color:#ffd400}
-#message{font-size:18px;min-height:45px}
-#gameControls{margin:15px 0}
-#gameControls button{margin:5px}
-footer{text-align:center;color:#aaa;padding:25px}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:#181818;border:1px solid #ffd400;border-radius:12px;text-align:center;padding:16px 8px}
+.card .emoji{font-size:30px}
+.card h3{font-size:15px}
+button{background:#ffd400;color:#111;border:0;padding:11px 15px;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px}
+#screen{display:none;margin-top:20px;background:#171717;border:2px solid #ffd400;border-radius:14px;padding:15px;text-align:center}
+#screen h2{color:#ffd400}
+#output{font-size:19px;min-height:45px;margin:15px 0}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:280px;margin:15px auto}
+.cell{height:75px;font-size:30px}
+#snakeCanvas{background:#000;border:2px solid #ffd400;max-width:100%}
+footer{text-align:center;color:#aaa;padding:20px}
 </style>
 </head>
 <body>
-
 <header>
 <h1>⚡ PS TITAN TECH OFFICIAL ⚡</h1>
-<p>50 Mini Games | Play & Enjoy</p>
+<p>10 Playable Mini Games</p>
 </header>
+<main>
+<input id="search" placeholder="🔍 Search games..." oninput="showGames()">
+<div class="grid" id="games"></div>
 
-<div class="container">
-<section id="playArea">
-<h2 id="gameTitle">Game</h2>
-<p id="message">Welcome!</p>
-<div id="gameControls"></div>
-<button onclick="closeGame()">⬅ Back to Games</button>
+<section id="screen">
+<h2 id="gameTitle"></h2>
+<div id="output"></div>
+<div id="gameArea"></div>
+<button onclick="restart()">RESTART</button>
+<button onclick="back()">⬅ BACK</button>
 </section>
-
-<input id="search" placeholder="🔍 Search your game..." oninput="searchGames()">
-<div class="grid" id="gameList"></div>
-</div>
-
-<footer>© 2026 PS TITAN TECH OFFICIAL</footer>
+</main>
+<footer>© PS TITAN TECH OFFICIAL</footer>
 
 <script>
-const games = [
-"Car Racing","Bike Racing","Drift Racing","Hill Climb","Traffic Racer",
-"Monster Truck","Stunt Car","Moto Racing","Formula Racing","Parking Master",
-"2048","Sudoku","Memory Match","Jigsaw Puzzle","Word Puzzle",
-"Block Puzzle","Number Puzzle","Chess","Checkers","Maze Game",
-"Flappy Bird","Brick Breaker","Bubble Shooter","Fruit Ninja","Doodle Jump",
-"Pac-Man Style","Whack-a-Mole","Paper Toss","Color Switch","Stack Tower",
-"Football","Basketball","Cricket","Tennis","Table Tennis",
-"Badminton","Golf","Bowling","Volleyball","Pool",
-"Dinosaur Run","Treasure Quest","Jungle Run","Island Explorer","Farm Simulator",
-"City Builder","Fishing Game","Cooking Game","Pet Simulator","Platform Jumper"
+const names=[
+["Snake Game","🐍"],
+["Tic Tac Toe","⭕"],
+["Rock Paper Scissors","✊"],
+["Number Guessing","🔢"],
+["Memory Match","🧠"],
+["2048","🔲"],
+["Whack-a-Mole","🐹"],
+["Reaction Test","⚡"],
+["Tap Counter","👆"],
+["Math Challenge","➕"]
 ];
+let game=-1,score=0,answer=0,board=[],turn="X",over=false;
+let snakeTimer=null,snake=[],food={},direction={x:1,y:0};
+let tiles=[],memory=[],flipped=[],matched=[],moves=0;
+let reactionStart=0,reactionReady=false,reactionTimeout=null;
 
-let currentGame = "";
-let mode = 0;
-let score = 0;
-let answer = 0;
-let sequence = [];
-let userSequence = [];
-
-const list = document.getElementById("gameList");
-
-function showGames(arr){
- list.innerHTML = "";
- arr.forEach(name=>{
-  let index = games.indexOf(name);
-  let card = document.createElement("div");
-  card.className = "game";
-  card.innerHTML = `<div style="font-size:28px">🎮</div>
-  <h3>${name}</h3><button>PLAY</button>`;
-  card.querySelector("button").onclick = ()=>startGame(name,index);
-  list.appendChild(card);
+function showGames(){
+ const q=document.getElementById("search").value.toLowerCase();
+ document.getElementById("games").innerHTML="";
+ names.forEach((g,i)=>{
+  if(!g[0].toLowerCase().includes(q))return;
+  const d=document.createElement("div");
+  d.className="card";
+  d.innerHTML=`<div class="emoji">${g[1]}</div><h3>${g[0]}</h3><button>PLAY</button>`;
+  d.querySelector("button").onclick=()=>start(i);
+  document.getElementById("games").appendChild(d);
  });
 }
-showGames(games);
+showGames();
 
-function searchGames(){
- let q = document.getElementById("search").value.toLowerCase();
- showGames(games.filter(g=>g.toLowerCase().includes(q)));
+function start(i){
+ game=i;
+ document.getElementById("screen").style.display="block";
+ document.getElementById("gameTitle").textContent=names[i][0];
+ document.getElementById("screen").scrollIntoView({behavior:"smooth"});
+ restart();
+}
+function say(t){document.getElementById("output").textContent=t}
+function area(t){document.getElementById("gameArea").innerHTML=t}
+function back(){
+ clearInterval(snakeTimer);clearTimeout(reactionTimeout);
+ document.getElementById("screen").style.display="none";
+}
+function restart(){
+ clearInterval(snakeTimer);clearTimeout(reactionTimeout);
+ score=0;over=false;
+ if(game===0)snakeGame();
+ if(game===1)ticGame();
+ if(game===2)rpsGame();
+ if(game===3)guessGame();
+ if(game===4)memoryGame();
+ if(game===5)game2048();
+ if(game===6)moleGame();
+ if(game===7)reactionGame();
+ if(game===8)tapGame();
+ if(game===9)mathGame();
 }
 
-function say(text){
- document.getElementById("message").textContent = text;
+// 1 SNAKE
+function snakeGame(){
+ snake=[{x:5,y:5},{x:4,y:5},{x:3,y:5}];
+ direction={x:1,y:0};food={x:10,y:8};
+ area(`<canvas id="snakeCanvas" width="300" height="300"></canvas>
+ <p>Use arrow buttons to move</p>
+ <div>
+ <button onclick="setDir(0,-1)">⬆</button><br>
+ <button onclick="setDir(-1,0)">⬅</button>
+ <button onclick="setDir(0,1)">⬇</button>
+ <button onclick="setDir(1,0)">➡</button></div>`);
+ drawSnake();
+ snakeTimer=setInterval(moveSnake,170);
+}
+function setDir(x,y){
+ if(x!==-direction.x&&y!==-direction.y)direction={x,y};
+}
+function drawSnake(){
+ const c=document.getElementById("snakeCanvas");
+ if(!c)return;
+ const ctx=c.getContext("2d");
+ ctx.fillStyle="#000";ctx.fillRect(0,0,300,300);
+ ctx.fillStyle="#ffd400";
+ snake.forEach(s=>ctx.fillRect(s.x*15,s.y*15,14,14));
+ ctx.fillStyle="#f44";ctx.fillRect(food.x*15,food.y*15,14,14);
+}
+function moveSnake(){
+ if(over)return;
+ const head={x:snake[0].x+direction.x,y:snake[0].y+direction.y};
+ if(head.x<0||head.x>=20||head.y<0||head.y>=20||
+ snake.some(s=>s.x===head.x&&s.y===head.y)){
+  over=true;clearInterval(snakeTimer);say("Game Over! Score: "+score);return;
+ }
+ snake.unshift(head);
+ if(head.x===food.x&&head.y===food.y){
+  score++;food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};
+  say("Score: "+score);
+ }else snake.pop();
+ drawSnake();
+}
+document.addEventListener("keydown",e=>{
+ if(game!==0)return;
+ if(e.key==="ArrowUp")setDir(0,-1);
+ if(e.key==="ArrowDown")setDir(0,1);
+ if(e.key==="ArrowLeft")setDir(-1,0);
+ if(e.key==="ArrowRight")setDir(1,0);
+});
+
+// 2 TIC TAC TOE
+function ticGame(){
+ board=Array(9).fill("");turn="X";over=false;
+ drawTic();say("Your turn: X");
+}
+function drawTic(){
+ area(`<div id="board">${board.map((v,i)=>
+ `<button class="cell" onclick="ticMove(${i})">${v}</button>`).join("")}</div>`);
+}
+function ticMove(i){
+ if(over||board[i])return;
+ board[i]=turn;
+ if(win(turn)){over=true;say(turn+" Wins!");drawTic();return}
+ if(board.every(Boolean)){over=true;say("Draw!");drawTic();return}
+ turn=turn==="X"?"O":"X";
+ drawTic();say(turn+"'s turn");
 }
 
-function controls(html){
- document.getElementById("gameControls").innerHTML = html;
+// 3 ROCK PAPER SCISSORS
+function rpsGame(){
+ say("Choose your move!");
+ area(["Rock ✊","Paper ✋","Scissors ✌️"].map((v,i)=>
+ `<button onclick="playRPS(${i})">${v}</button>`).join(""));
+}
+function playRPS(n){
+ let bot=Math.floor(Math.random()*3);
+ let v=["Rock","Paper","Scissors"];
+ let result=n===bot?"Draw":(n-bot+3)%3===1?"You Win!":"Computer Wins!";
+ say("You: "+v[n]+" | Computer: "+v[bot]+" — "+result);
 }
 
-function startGame(name,index){
- currentGame = name;
- mode = index % 5;
- score = 0;
- document.getElementById("playArea").style.display = "block";
- document.getElementById("gameTitle").textContent = name;
- document.getElementById("playArea").scrollIntoView({behavior:"smooth"});
- runMode();
+// 4 GUESS NUMBER
+function guessGame(){
+ answer=Math.floor(Math.random()*100)+1;
+ say("Guess a number between 1 and 100");
+ area(`<input id="guess" type="number" placeholder="Your guess">
+ <button onclick="checkGuess()">GUESS</button>`);
+}
+function checkGuess(){
+ let n=Number(document.getElementById("guess").value);
+ if(n===answer)say("🎉 Correct! You Win!");
+ else if(n<answer)say("Too low! Try again.");
+ else say("Too high! Try again.");
 }
 
-function closeGame(){
- document.getElementById("playArea").style.display = "none";
+// 5 MEMORY MATCH
+function memoryGame(){
+ memory=["🍎","🍌","🍇","🍒","🍎","🍌","🍇","🍒"].sort(()=>Math.random()-.5);
+ flipped=[];matched=[];moves=0;drawMemory();
+}
+function drawMemory(){
+ area(`<p>Moves: ${moves}</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+ ${memory.map((v,i)=>`<button style="height:65px;font-size:25px" onclick="flip(${i})">${matched.includes(i)||flipped.includes(i)?v:"❔"}</button>`).join("")}</div>`);
+}
+function flip(i){
+ if(flipped.length===2||flipped.includes(i)||matched.includes(i))return;
+ flipped.push(i);drawMemory();
+ if(flipped.length===2){
+  moves++;
+  if(memory[flipped[0]]===memory[flipped[1]]){
+   matched.push(...flipped);flipped=[];drawMemory();
+   if(matched.length===8)say("🎉 All pairs matched!");
+  }else{
+   setTimeout(()=>{flipped=[];drawMemory()},700);
+  }
+ }
 }
 
-function runMode(){
- if(mode===0) tapGame();
- if(mode===1) mathGame();
- if(mode===2) guessGame();
- if(mode===3) memoryGame();
- if(mode===4) oddGame();
+// 6 2048
+function game2048(){
+ tiles=Array(16).fill(0);addTile();addTile();draw2048();
+}
+function addTile(){
+ let empty=tiles.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
+ if(empty.length)tiles[empty[Math.floor(Math.random()*empty.length)]]=Math.random()<.9?2:4;
+}
+function draw2048(){
+ area(`<p>Combine matching numbers!</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-width:300px;margin:auto">
+ ${tiles.map(v=>`<div style="height:65px;background:#333;border-radius:6px;display:grid;place-items:center;color:#ffd400;font-size:22px;font-weight:bold">${v||""}</div>`).join("")}</div>
+ <div style="margin-top:12px"><button onclick="move2048('left')">⬅</button><button onclick="move2048('up')">⬆</button><button onclick="move2048('down')">⬇</button><button onclick="move2048('right')">➡</button></div>`);
+ say("Score: "+tiles.reduce((a,b)=>a+b,0));
+}
+function move2048(dir){
+ let old=tiles.join(",");
+ for(let line=0;line<4;line++){
+  let ids=[];
+  for(let j=0;j<4;j++){
+   let idx=dir==="left"?line*4+j:dir==="right"?line*4+3-j:dir==="up"?j*4+line:(3-j)*4+line;
+   ids.push(idx);
+  }
+  let vals=ids.map(i=>tiles[i]).filter(v=>v);
+  let merged=[];
+  for(let k=0;k<vals.length;k++){
+   if(vals[k]===vals[k+1]){merged.push(vals[k]*2);k++}
+   else merged.push(vals[k]);
+  }
+  ids.forEach((id,j)=>tiles[id]=merged[j]||0);
+ }
+ if(old!==tiles.join(","))addTile();
+ draw2048();
 }
 
-// Mode 1: Tap challenge
+// 7 WHACK A MOLE
+function moleGame(){
+ score=0;let mole=Math.floor(Math.random()*9);
+ area(`<p>Tap the mole!</p><div id="moles" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+ ${Array.from({length:9},(_,i)=>`<button style="height:65px;font-size:24px" onclick="hitMole(${i})">${i===mole?"🐹":"🕳️"}</button>`).join("")}</div>`);
+ window.molePosition=mole;
+ say("Score: 0");
+}
+function hitMole(i){
+ if(i===window.molePosition){
+  score++;say("Great! Score: "+score);
+  let p=Math.floor(Math.random()*9);window.molePosition=p;
+  document.querySelectorAll("#moles button").forEach((b,j)=>b.textContent=j===p?"🐹":"🕳️");
+ }else say("Missed! Try again.");
+}
+
+// 8 REACTION TEST
+function reactionGame(){
+ reactionReady=false;
+ say("Press START, then wait for green!");
+ area(`<button onclick="beginReaction()">START</button>`);
+}
+function beginReaction(){
+ reactionReady=false;
+ say("Wait for green...");
+ area(`<button style="background:#b22;color:white" onclick="reactionClick()">WAIT...</button>`);
+ reactionTimeout=setTimeout(()=>{
+  reactionReady=true;reactionStart=Date.now();
+  say("NOW! TAP!");
+  area(`<button style="background:green;color:white;padding:30px" onclick="reactionClick()">TAP NOW!</button>`);
+ },1000+Math.random()*3000);
+}
+function reactionClick(){
+ if(!reactionReady){
+  clearTimeout(reactionTimeout);say("Too early! Try again.");
+  area(`<button onclick="reactionGame()">RETRY</button>`);
+ }else{
+  say("Your reaction: "+(Date.now()-reactionStart)+" ms");
+  area(`<button onclick="reactionGame()">PLAY AGAIN</button>`);
+ }
+}
+
+// 9 TAP COUNTER
 function tapGame(){
  score=0;
- say("10 बार TAP करो! Score: 0/10");
- controls(`<button id="tap">TAP HERE</button>`);
- document.getElementById("tap").onclick=()=>{
-  score++;
-  if(score>=10){
-   say("🎉 You Win! Great job!");
-   controls(`<button onclick="tapGame()">Play Again</button>`);
-  }else{
-   say("Tap करो! Score: "+score+"/10");
-  }
- };
+ say("Tap as many times as you can!");
+ area(`<h2 id="tapScore">0</h2><button style="font-size:25px;padding:25px" onclick="tapCount()">TAP!</button>`);
+}
+function tapCount(){
+ score++;document.getElementById("tapScore").textContent=score;
+ say("Your score: "+score);
 }
 
-// Mode 2: Maths challenge
+// 10 MATH CHALLENGE
 function mathGame(){
- let a=Math.floor(Math.random()*20)+1;
- let b=Math.floor(Math.random()*20)+1;
+ let a=Math.floor(Math.random()*20)+1,b=Math.floor(Math.random()*20)+1;
  answer=a+b;
- say("Solve करो: "+a+" + "+b);
- controls(`<input id="mathAnswer" type="number" placeholder="Your answer">
- <button id="checkMath">Check Answer</button>`);
- document.getElementById("checkMath").onclick=()=>{
-  let v=Number(document.getElementById("mathAnswer").value);
-  if(v===answer){
-   say("✅ Correct Answer! You Win!");
-  }else{
-   say("❌ Try Again!");
-  }
- };
+ say("Solve: "+a+" + "+b);
+ area(`<input id="mathAnswer" type="number" placeholder="Your answer">
+ <button onclick="checkMath()">CHECK</button>`);
+}
+function checkMath(){
+ if(Number(document.getElementById("mathAnswer").value)===answer){
+  say("🎉 Correct Answer!");
+ }else say("❌ Try again!");
 }
 
-// Mode 3: Number guessing
+function win(p){
+ return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(line=>line.every(i=>board[i]===p));
+}
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS TITAN TECH OFFICIAL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial}
+header{text-align:center;padding:22px 10px;background:#151515;border-bottom:3px solid #ffd400}
+h1{color:#ffd400;font-size:24px;margin:5px}
+header p{color:#bbb}
+main{max-width:850px;margin:auto;padding:15px}
+input{width:100%;padding:13px;border-radius:8px;border:1px solid #ffd400;background:#171717;color:white;font-size:16px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#181818;border:1px solid #ffd400;border-radius:12px;text-align:center;padding:16px 8px}
+.card .emoji{font-size:30px}
+.card h3{font-size:15px}
+button{background:#ffd400;color:#111;border:0;padding:11px 15px;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px}
+#screen{display:none;margin-top:20px;background:#171717;border:2px solid #ffd400;border-radius:14px;padding:15px;text-align:center}
+#screen h2{color:#ffd400}
+#output{font-size:19px;min-height:45px;margin:15px 0}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:280px;margin:15px auto}
+.cell{height:75px;font-size:30px}
+#snakeCanvas{background:#000;border:2px solid #ffd400;max-width:100%}
+footer{text-align:center;color:#aaa;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>⚡ PS TITAN TECH OFFICIAL ⚡</h1>
+<p>10 Playable Mini Games</p>
+</header>
+<main>
+<input id="search" placeholder="🔍 Search games..." oninput="showGames()">
+<div class="grid" id="games"></div>
+
+<section id="screen">
+<h2 id="gameTitle"></h2>
+<div id="output"></div>
+<div id="gameArea"></div>
+<button onclick="restart()">RESTART</button>
+<button onclick="back()">⬅ BACK</button>
+</section>
+</main>
+<footer>© PS TITAN TECH OFFICIAL</footer>
+
+<script>
+const names=[
+["Snake Game","🐍"],
+["Tic Tac Toe","⭕"],
+["Rock Paper Scissors","✊"],
+["Number Guessing","🔢"],
+["Memory Match","🧠"],
+["2048","🔲"],
+["Whack-a-Mole","🐹"],
+["Reaction Test","⚡"],
+["Tap Counter","👆"],
+["Math Challenge","➕"]
+];
+let game=-1,score=0,answer=0,board=[],turn="X",over=false;
+let snakeTimer=null,snake=[],food={},direction={x:1,y:0};
+let tiles=[],memory=[],flipped=[],matched=[],moves=0;
+let reactionStart=0,reactionReady=false,reactionTimeout=null;
+
+function showGames(){
+ const q=document.getElementById("search").value.toLowerCase();
+ document.getElementById("games").innerHTML="";
+ names.forEach((g,i)=>{
+  if(!g[0].toLowerCase().includes(q))return;
+  const d=document.createElement("div");
+  d.className="card";
+  d.innerHTML=`<div class="emoji">${g[1]}</div><h3>${g[0]}</h3><button>PLAY</button>`;
+  d.querySelector("button").onclick=()=>start(i);
+  document.getElementById("games").appendChild(d);
+ });
+}
+showGames();
+
+function start(i){
+ game=i;
+ document.getElementById("screen").style.display="block";
+ document.getElementById("gameTitle").textContent=names[i][0];
+ document.getElementById("screen").scrollIntoView({behavior:"smooth"});
+ restart();
+}
+function say(t){document.getElementById("output").textContent=t}
+function area(t){document.getElementById("gameArea").innerHTML=t}
+function back(){
+ clearInterval(snakeTimer);clearTimeout(reactionTimeout);
+ document.getElementById("screen").style.display="none";
+}
+function restart(){
+ clearInterval(snakeTimer);clearTimeout(reactionTimeout);
+ score=0;over=false;
+ if(game===0)snakeGame();
+ if(game===1)ticGame();
+ if(game===2)rpsGame();
+ if(game===3)guessGame();
+ if(game===4)memoryGame();
+ if(game===5)game2048();
+ if(game===6)moleGame();
+ if(game===7)reactionGame();
+ if(game===8)tapGame();
+ if(game===9)mathGame();
+}
+
+// 1 SNAKE
+function snakeGame(){
+ snake=[{x:5,y:5},{x:4,y:5},{x:3,y:5}];
+ direction={x:1,y:0};food={x:10,y:8};
+ area(`<canvas id="snakeCanvas" width="300" height="300"></canvas>
+ <p>Use arrow buttons to move</p>
+ <div>
+ <button onclick="setDir(0,-1)">⬆</button><br>
+ <button onclick="setDir(-1,0)">⬅</button>
+ <button onclick="setDir(0,1)">⬇</button>
+ <button onclick="setDir(1,0)">➡</button></div>`);
+ drawSnake();
+ snakeTimer=setInterval(moveSnake,170);
+}
+function setDir(x,y){
+ if(x!==-direction.x&&y!==-direction.y)direction={x,y};
+}
+function drawSnake(){
+ const c=document.getElementById("snakeCanvas");
+ if(!c)return;
+ const ctx=c.getContext("2d");
+ ctx.fillStyle="#000";ctx.fillRect(0,0,300,300);
+ ctx.fillStyle="#ffd400";
+ snake.forEach(s=>ctx.fillRect(s.x*15,s.y*15,14,14));
+ ctx.fillStyle="#f44";ctx.fillRect(food.x*15,food.y*15,14,14);
+}
+function moveSnake(){
+ if(over)return;
+ const head={x:snake[0].x+direction.x,y:snake[0].y+direction.y};
+ if(head.x<0||head.x>=20||head.y<0||head.y>=20||
+ snake.some(s=>s.x===head.x&&s.y===head.y)){
+  over=true;clearInterval(snakeTimer);say("Game Over! Score: "+score);return;
+ }
+ snake.unshift(head);
+ if(head.x===food.x&&head.y===food.y){
+  score++;food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};
+  say("Score: "+score);
+ }else snake.pop();
+ drawSnake();
+}
+document.addEventListener("keydown",e=>{
+ if(game!==0)return;
+ if(e.key==="ArrowUp")setDir(0,-1);
+ if(e.key==="ArrowDown")setDir(0,1);
+ if(e.key==="ArrowLeft")setDir(-1,0);
+ if(e.key==="ArrowRight")setDir(1,0);
+});
+
+// 2 TIC TAC TOE
+function ticGame(){
+ board=Array(9).fill("");turn="X";over=false;
+ drawTic();say("Your turn: X");
+}
+function drawTic(){
+ area(`<div id="board">${board.map((v,i)=>
+ `<button class="cell" onclick="ticMove(${i})">${v}</button>`).join("")}</div>`);
+}
+function ticMove(i){
+ if(over||board[i])return;
+ board[i]=turn;
+ if(win(turn)){over=true;say(turn+" Wins!");drawTic();return}
+ if(board.every(Boolean)){over=true;say("Draw!");drawTic();return}
+ turn=turn==="X"?"O":"X";
+ drawTic();say(turn+"'s turn");
+}
+
+// 3 ROCK PAPER SCISSORS
+function rpsGame(){
+ say("Choose your move!");
+ area(["Rock ✊","Paper ✋","Scissors ✌️"].map((v,i)=>
+ `<button onclick="playRPS(${i})">${v}</button>`).join(""));
+}
+function playRPS(n){
+ let bot=Math.floor(Math.random()*3);
+ let v=["Rock","Paper","Scissors"];
+ let result=n===bot?"Draw":(n-bot+3)%3===1?"You Win!":"Computer Wins!";
+ say("You: "+v[n]+" | Computer: "+v[bot]+" — "+result);
+}
+
+// 4 GUESS NUMBER
 function guessGame(){
- answer=Math.floor(Math.random()*10)+1;
- say("1 से 10 के बीच नंबर Guess करो!");
- controls(`<input id="guess" type="number" min="1" max="10" placeholder="Enter number">
- <button id="checkGuess">Guess</button>`);
- document.getElementById("checkGuess").onclick=()=>{
-  let v=Number(document.getElementById("guess").value);
-  if(v===answer){
-   say("🎉 सही जवाब! You Win!");
-  }else if(v<answer){
-   say("थोड़ा बड़ा नंबर Try करो!");
-  }else{
-   say("थोड़ा छोटा नंबर Try करो!");
-  }
- };
+ answer=Math.floor(Math.random()*100)+1;
+ say("Guess a number between 1 and 100");
+ area(`<input id="guess" type="number" placeholder="Your guess">
+ <button onclick="checkGuess()">GUESS</button>`);
+}
+function checkGuess(){
+ let n=Number(document.getElementById("guess").value);
+ if(n===answer)say("🎉 Correct! You Win!");
+ else if(n<answer)say("Too low! Try again.");
+ else say("Too high! Try again.");
 }
 
-// Mode 4: Memory sequence
+// 5 MEMORY MATCH
 function memoryGame(){
- sequence=[];
- userSequence=[];
- for(let i=0;i<4;i++) sequence.push(Math.floor(Math.random()*4));
- say("Sequence याद करो: "+sequence.map(x=>["🔴","🟢","🔵","🟡"][x]).join(" "));
- controls(`<p>अब सही क्रम में रंग चुनो:</p>
- <button onclick="memoryPick(0)">🔴</button>
- <button onclick="memoryPick(1)">🟢</button>
- <button onclick="memoryPick(2)">🔵</button>
- <button onclick="memoryPick(3)">🟡</button>`);
+ memory=["🍎","🍌","🍇","🍒","🍎","🍌","🍇","🍒"].sort(()=>Math.random()-.5);
+ flipped=[];matched=[];moves=0;drawMemory();
+}
+function drawMemory(){
+ area(`<p>Moves: ${moves}</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+ ${memory.map((v,i)=>`<button style="height:65px;font-size:25px" onclick="flip(${i})">${matched.includes(i)||flipped.includes(i)?v:"❔"}</button>`).join("")}</div>`);
+}
+function flip(i){
+ if(flipped.length===2||flipped.includes(i)||matched.includes(i))return;
+ flipped.push(i);drawMemory();
+ if(flipped.length===2){
+  moves++;
+  if(memory[flipped[0]]===memory[flipped[1]]){
+   matched.push(...flipped);flipped=[];drawMemory();
+   if(matched.length===8)say("🎉 All pairs matched!");
+  }else{
+   setTimeout(()=>{flipped=[];drawMemory()},700);
+  }
+ }
 }
 
-function memoryPick(n){
- userSequence.push(n);
- let i=userSequence.length-1;
- if(userSequence[i]!==sequence[i]){
-  say("❌ गलत! फिर से कोशिश करो।");
-  controls(`<button onclick="memoryGame()">Play Again</button>`);
-  return;
+// 6 2048
+function game2048(){
+ tiles=Array(16).fill(0);addTile();addTile();draw2048();
+}
+function addTile(){
+ let empty=tiles.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
+ if(empty.length)tiles[empty[Math.floor(Math.random()*empty.length)]]=Math.random()<.9?2:4;
+}
+function draw2048(){
+ area(`<p>Combine matching numbers!</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-width:300px;margin:auto">
+ ${tiles.map(v=>`<div style="height:65px;background:#333;border-radius:6px;display:grid;place-items:center;color:#ffd400;font-size:22px;font-weight:bold">${v||""}</div>`).join("")}</div>
+ <div style="margin-top:12px"><button onclick="move2048('left')">⬅</button><button onclick="move2048('up')">⬆</button><button onclick="move2048('down')">⬇</button><button onclick="move2048('right')">➡</button></div>`);
+ say("Score: "+tiles.reduce((a,b)=>a+b,0));
+}
+function move2048(dir){
+ let old=tiles.join(",");
+ for(let line=0;line<4;line++){
+  let ids=[];
+  for(let j=0;j<4;j++){
+   let idx=dir==="left"?line*4+j:dir==="right"?line*4+3-j:dir==="up"?j*4+line:(3-j)*4+line;
+   ids.push(idx);
+  }
+  let vals=ids.map(i=>tiles[i]).filter(v=>v);
+  let merged=[];
+  for(let k=0;k<vals.length;k++){
+   if(vals[k]===vals[k+1]){merged.push(vals[k]*2);k++}
+   else merged.push(vals[k]);
+  }
+  ids.forEach((id,j)=>tiles[id]=merged[j]||0);
  }
- if(userSequence.length===sequence.length){
-  say("🎉 Excellent Memory! You Win!");
-  controls(`<button onclick="memoryGame()">Play Again</button>`);
+ if(old!==tiles.join(","))addTile();
+ draw2048();
+}
+
+// 7 WHACK A MOLE
+function moleGame(){
+ score=0;let mole=Math.floor(Math.random()*9);
+ area(`<p>Tap the mole!</p><div id="moles" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+ ${Array.from({length:9},(_,i)=>`<button style="height:65px;font-size:24px" onclick="hitMole(${i})">${i===mole?"🐹":"🕳️"}</button>`).join("")}</div>`);
+ window.molePosition=mole;
+ say("Score: 0");
+}
+function hitMole(i){
+ if(i===window.molePosition){
+  score++;say("Great! Score: "+score);
+  let p=Math.floor(Math.random()*9);window.molePosition=p;
+  document.querySelectorAll("#moles button").forEach((b,j)=>b.textContent=j===p?"🐹":"🕳️");
+ }else say("Missed! Try again.");
+}
+
+// 8 REACTION TEST
+function reactionGame(){
+ reactionReady=false;
+ say("Press START, then wait for green!");
+ area(`<button onclick="beginReaction()">START</button>`);
+}
+function beginReaction(){
+ reactionReady=false;
+ say("Wait for green...");
+ area(`<button style="background:#b22;color:white" onclick="reactionClick()">WAIT...</button>`);
+ reactionTimeout=setTimeout(()=>{
+  reactionReady=true;reactionStart=Date.now();
+  say("NOW! TAP!");
+  area(`<button style="background:green;color:white;padding:30px" onclick="reactionClick()">TAP NOW!</button>`);
+ },1000+Math.random()*3000);
+}
+function reactionClick(){
+ if(!reactionReady){
+  clearTimeout(reactionTimeout);say("Too early! Try again.");
+  area(`<button onclick="reactionGame()">RETRY</button>`);
  }else{
-  say("सही! अब अगला रंग चुनो। "+userSequence.length+"/4");
+  say("Your reaction: "+(Date.now()-reactionStart)+" ms");
+  area(`<button onclick="reactionGame()">PLAY AGAIN</button>`);
  }
 }
 
-// Mode 5: Odd one out
-function oddGame(){
- let emojis=["🍎","🍌","🍇","🚗","🍊"];
- let odd=Math.floor(Math.random()*5);
- say("अलग चीज़ कौन सी है? सही इमोजी चुनो!");
- controls(emojis.map((e,i)=>
- `<button onclick="oddPick(${i},${odd})">${e}</button>`
- ).join(""));
+// 9 TAP COUNTER
+function tapGame(){
+ score=0;
+ say("Tap as many times as you can!");
+ area(`<h2 id="tapScore">0</h2><button style="font-size:25px;padding:25px" onclick="tapCount()">TAP!</button>`);
+}
+function tapCount(){
+ score++;document.getElementById("tapScore").textContent=score;
+ say("Your score: "+score);
 }
 
-function oddPick(choice,correct){
- if(choice===correct){
-  say("🎉 बिल्कुल सही! You Win!");
- }else{
-  say("❌ गलत जवाब! फिर कोशिश करो।");
- }
- controls(`<button onclick="oddGame()">Play Again</button>`);
+// 10 MATH CHALLENGE
+function mathGame(){
+ let a=Math.floor(Math.random()*20)+1,b=Math.floor(Math.random()*20)+1;
+ answer=a+b;
+ say("Solve: "+a+" + "+b);
+ area(`<input id="mathAnswer" type="number" placeholder="Your answer">
+ <button onclick="checkMath()">CHECK</button>`);
+}
+function checkMath(){
+ if(Number(document.getElementById("mathAnswer").value)===answer){
+  say("🎉 Correct Answer!");
+ }else say("❌ Try again!");
+}
+
+function win(p){
+ return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(line=>line.every(i=>board[i]===p));
 }
 </script>
 </body>
